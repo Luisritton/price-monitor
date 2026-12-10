@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+*.egg-info/
+# estado.json (histórico de preços) vai para o repositório; o token do ML nunca
+.estado/ml_token.json
+.estado/estado-pc.json

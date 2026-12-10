@@ -1,0 +1,22 @@
+# Lista de produtos monitorados. Este é um EXEMPLO: troque pelo seu produto e pelas lojas reais.
+# preco_alvo: valor do PRODUTO (sem frete). Alerta se preço normal, Pix ou com cupom ficar <= alvo.
+# obrigatorio: palavras que precisam estar no título (em qualquer ordem, sem diferenciar maiúsculas/acentos).
+# proibido: palavras que descartam o anúncio (usado, capa, kit...).
+# so_no_pc: a loja bloqueia os servidores do GitHub, então só é consultada na rodada do PC (--pc).
+
+produtos:
+  - id: fone-aurora-x2
+    nome: Fone Bluetooth Aurora X2
+    preco_alvo: 500.00
+    ativo: true
+    busca: fone aurora x2
+    obrigatorio: ["aurora", "x2"]
+    proibido: ["usado", "seminovo", "capa", "kit"]
+    lojas:
+      - loja: Loja Azul
+        url: https://loja-azul.example/fone-aurora-x2
+      - loja: Loja Verde
+        url: https://loja-verde.example/fone-aurora-x2
+        so_no_pc: true
+      - loja: Loja Cinza
+        url: https://loja-cinza.example/fone-aurora-x2

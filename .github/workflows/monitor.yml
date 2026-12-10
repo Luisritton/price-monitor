@@ -1,0 +1,50 @@
+name: Monitor de preços
+
+on:
+  # Desligado neste repositório de exemplo. No seu (de preferência privado), tire os "#" abaixo.
+  # De hora em hora, das 7h à 0h (Brasília = UTC-3). Pausa das 1h às 7h.
+  # Minuto 17: o GitHub atrasa ou pula muitas execuções marcadas na hora cheia.
+  # schedule:
+  #   - cron: "17 10-23,0-3 * * *"
+  workflow_dispatch:   # botão "Run workflow" para rodar na hora
+
+permissions:
+  contents: write      # grava o estado (histórico de preços) de volta no repositório
+
+concurrency:
+  group: monitor
+  cancel-in-progress: false
+
+jobs:
+  rodar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - run: pip install .
+
+      - name: Rodar uma rodada do monitor
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          ML_CLIENT_ID: ${{ secrets.ML_CLIENT_ID }}
+          ML_CLIENT_SECRET: ${{ secrets.ML_CLIENT_SECRET }}
+        run: python -m monitor
+
+      - name: Guardar o estado (histórico de preços e alertas já enviados)
+        if: always()
+        run: |
+          if [ -n "$(git status --porcelain .estado/estado.json)" ]; then
+            git config user.name "monitor-precos"
+            git config user.email "monitor-precos@users.noreply.github.com"
+            git add .estado/estado.json
+            git commit -m "estado: atualização automática"
+            git pull --rebase origin "${GITHUB_REF_NAME}"
+            git push
+          fi
